@@ -1,506 +1,405 @@
-import { useState, useEffect } from 'react';
-import { 
-  Search, 
-  ChevronRight, 
-  Calendar, 
-  Clock, 
-  ArrowRight, 
-  Check, 
-  MapPin, 
-  AlertCircle, 
-  Database, 
-  TrendingUp, 
-  UserCheck, 
-  Cpu, 
-  Zap, 
-  Settings, 
-  ShieldCheck, 
-  Layers, 
-  Send, 
-  LineChart,
-  Eye,
-  MessageSquare,
-  PhoneCall
-} from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence, useSpring } from 'framer-motion';
+import { ArrowRight, Star, Check, X } from 'lucide-react';
 import './App.css';
-import heroImage from './assets/gemfield-hero.png';
-import infrastructureImage from './assets/gemfield-infrastructure.png';
-import productVisibilityImage from './assets/product-visibility.png';
-import productOperationsImage from './assets/product-operations.png';
 
-// ===================== DATA CONTEXTS =====================
-
-const PRODUCT_FAMILIES = [
-  { id: 'all', name: 'All Families' },
-  { id: 'foundation', name: 'Foundation & Measurement' },
-  { id: 'website', name: 'Website, Funnel & Conversion' },
-  { id: 'visibility', name: 'Visibility Engine' },
-  { id: 'trust', name: 'Trust & Reputation' },
-  { id: 'leads', name: 'Lead Gen & Marketing' },
-  { id: 'ops', name: 'Revenue Operations' }
+// ==========================================
+// BUSINESS DATA
+// ==========================================
+const ALL_SERVICES = [
+  { id: '01', title: 'Standard Business Pages', desc: 'Core website architecture including Home, About, Contact, and dedicated Service pages built for conversion.' },
+  { id: '02', title: 'Lead Capture Forms', desc: 'High-converting form structures designed to maximize lead volume and qualify prospects instantly.' },
+  { id: '03', title: 'Review & Proof Sections', desc: 'Strategic placement of testimonials, case studies, and trust signals to build immediate credibility.' },
+  { id: '04', title: 'Local SEO Structure', desc: 'Advanced on-page SEO and service-area architectures to dominate local search and map packs.' },
+  { id: '05', title: 'Booking & Appointment Flow', desc: 'Frictionless scheduling integrations that turn website visitors straight into booked calendar appointments.' },
+  { id: '06', title: 'CRM Lead Routing', desc: 'Automated data pipelines that push new leads directly into your CRM with zero manual entry.' },
+  { id: '07', title: 'Review Capture Automation', desc: 'Automated post-service workflows that consistently generate 5-star Google reviews on autopilot.' },
+  { id: '08', title: 'Analytics Dashboard', desc: 'Custom reporting dashboards tracking your most important KPIs, acquisition costs, and pipeline value.' },
+  { id: '09', title: 'Fractional Manager Support', desc: 'Part-time expert growth management to oversee systems, optimize campaigns, and direct strategy.' },
+  { id: '10', title: 'Dedicated Manager', desc: 'A full-time, embedded growth partner exclusively focused on scaling your operational revenue.' },
+  { id: '11', title: 'Custom API Integrations', desc: 'Bespoke technical connections between legacy systems, modern SaaS, and custom data workflows.' }
 ];
 
-const PRODUCT_SYSTEMS = [
-  {
-    id: 1,
-    familyId: 'foundation',
-    name: 'Growth Audit & Gap Closure Roadmap',
-    job: 'Find the highest-value gaps and sequence implementation.',
-    outcome: 'Clear plan tied to action.'
-  },
-  {
-    id: 2,
-    familyId: 'foundation',
-    name: 'Analytics, Tracking & Reporting',
-    job: 'Make performance measurable.',
-    outcome: 'Proof of results.'
-  },
-  {
-    id: 3,
-    familyId: 'website',
-    name: 'Website Growth System',
-    job: 'Turn the site into a conversion asset.',
-    outcome: 'More calls, forms, bookings.'
-  },
-  {
-    id: 4,
-    familyId: 'website',
-    name: 'Conversion Optimization System',
-    job: 'Fix drop-offs between visitor interest and lead or booked opportunity.',
-    outcome: 'Higher visitor-to-lead conversion.'
-  },
-  {
-    id: 5,
-    familyId: 'visibility',
-    name: 'Local SEO & Maps System',
-    job: 'Improve local and map visibility.',
-    outcome: 'More local discovery.'
-  },
-  {
-    id: 6,
-    familyId: 'visibility',
-    name: 'AI SEO / AEO / GEO System',
-    job: 'Improve AI visibility, citations, and recommendations.',
-    outcome: 'More AI-assisted discovery.'
-  },
-  {
-    id: 7,
-    familyId: 'visibility',
-    name: 'SEO & Web Presence System',
-    job: 'Improve organic visibility across search and directories.',
-    outcome: 'Better web footprint.'
-  },
-  {
-    id: 8,
-    familyId: 'trust',
-    name: 'Review & Reputation System',
-    job: 'Build trust and review momentum.',
-    outcome: 'Higher credibility.'
-  },
-  {
-    id: 9,
-    familyId: 'visibility',
-    name: 'Content & Authority System',
-    job: 'Create helpful, searchable, citation-ready proof.',
-    outcome: 'More topical authority.'
-  },
-  {
-    id: 10,
-    familyId: 'trust',
-    name: 'Brand, Offer & Positioning System',
-    job: 'Make the business easier to understand and choose.',
-    outcome: 'Stronger conversion.'
-  },
-  {
-    id: 11,
-    familyId: 'leads',
-    name: 'Lead Generation System',
-    job: 'Create and capture qualified opportunities.',
-    outcome: 'More qualified leads.'
-  },
-  {
-    id: 12,
-    familyId: 'leads',
-    name: 'Marketing Campaign System',
-    job: 'Run repeatable campaigns instead of random promotion.',
-    outcome: 'Consistent demand creation.'
-  },
-  {
-    id: 13,
-    familyId: 'leads',
-    name: 'Paid Ads & Retargeting System',
-    job: 'Generate faster lead flow when appropriate.',
-    outcome: 'Measurable paid acquisition.'
-  },
-  {
-    id: 14,
-    familyId: 'website',
-    name: 'Sales Funnel System',
-    job: 'Move leads from interest to booked work or purchase.',
-    outcome: 'Higher close rate.'
-  },
-  {
-    id: 15,
-    familyId: 'ops',
-    name: 'CRM & Follow-Up Automation',
-    job: 'Stop lead leakage after first contact.',
-    outcome: 'Fewer missed opportunities.'
-  },
-  {
-    id: 16,
-    familyId: 'ops',
-    name: 'Retention, Referral & Reactivation',
-    job: 'Generate more value from existing and past customers.',
-    outcome: 'Repeat and referral revenue.'
-  },
-  {
-    id: 17,
-    familyId: 'ops',
-    name: 'Operations, SOPs & Staff Enablement',
-    job: 'Make the system usable inside the business.',
-    outcome: 'Better execution.'
-  }
+const ROADMAP_STEPS = [
+  { title: 'Discover & Diagnose', desc: 'We analyze your business, market, and data to uncover the highest leverage opportunities.' },
+  { title: 'Strategize & Plan', desc: 'We design a custom growth strategy, roadmap, and system architecture tailored to you.' },
+  { title: 'Build & Implement', desc: 'We build, integrate, and launch the systems and campaigns that drive results.' },
+  { title: 'Optimize & Scale', desc: 'We test, measure, and optimize continuously to compound growth over time.' }
 ];
 
 const PACKAGE_TIERS = [
   {
-    id: 'foundation-sprint',
-    name: 'Foundation & Fix Sprint',
-    bestFor: 'Broken basics, weak tracking, weak website/GBP, inconsistent listings, or no clear roadmap.',
-    includes: [
-      'Growth audit & gap assessment',
-      'Unified analytics & tracking setup',
-      'Critical website speed & UX fixes',
-      'Google Business Profile cleanup',
-      'Standard review collection workflow',
-      'Local directory citation cleanup',
-      'Custom first 30-day roadmap'
-    ]
+    id: 'foundation',
+    name: 'Foundation Sprint',
+    desc: 'Fix broken basics, weak tracking, and establish a clear roadmap.',
+    popular: false,
+    includes: ['Growth audit & gap assessment', 'Unified analytics setup', 'Critical website fixes', 'Local directory cleanup']
   },
   {
-    id: 'growth-system',
+    id: 'growth',
     name: 'Growth System Buildout',
-    bestFor: 'Businesses ready to generate and convert more leads across the full customer journey.',
+    desc: 'For businesses ready to generate and convert more leads across the journey.',
     popular: true,
-    includes: [
-      'Full website growth optimization',
-      'Lead capture conversion overhaul',
-      'Advanced Local SEO & Map listing',
-      'Automated review acquisition system',
-      'Niche lead generation funnels',
-      'Automated follow-up campaigns',
-      'CRM lead routing integration',
-      'Monthly opportunity reporting'
-    ]
+    includes: ['Full website optimization', 'Lead capture overhaul', 'Advanced Local SEO', 'Automated review acquisition']
   },
   {
-    id: 'visibility-search',
-    name: 'Visibility + AI Search Advantage',
-    bestFor: 'Competitive categories where search, maps, AI answers, reviews, and third-party authority matter.',
-    includes: [
-      'Topical SEO & directory alignment',
-      'AI search readiness (AEO/GEO/LLM)',
-      'Citation-ready content footprint',
-      'Local service area SEO booster',
-      'Review acceleration workflow',
-      'Third-party authority placement',
-      'Real-time AI citation reporting'
-    ]
-  },
-  {
-    id: 'revenue-conversion',
-    name: 'Revenue Conversion System',
-    bestFor: 'Businesses getting leads but losing them through slow follow-up, weak funnel steps, or poor sales processes.',
-    includes: [
-      'Full CRM installation & setup',
-      'Automated missed-call recovery',
-      'Speed-to-lead follow-up sequence',
-      'Proposal & quote nudge automation',
-      'Proven sales follow-up scripts',
-      'Appointment show-rate boosters',
-      'Pipeline performance dashboards',
-      'Staff playbook & execution SOPs'
-    ]
-  },
-  {
-    id: 'scale-optimize',
-    name: 'Scale & Optimize Retainer',
-    bestFor: 'Clients with the foundation who need continuous campaign, content, SEO, AI visibility, conversion, and retention optimization.',
-    includes: [
-      'Ongoing monthly growth audits',
-      'Ad campaign management & oversight',
-      'Continuous content & authority building',
-      'LLM citation share-of-voice tracking',
-      'Review & trust portfolio growth',
-      'A/B conversion rate testing',
-      'Database customer reactivation Sprints',
-      'Direct partner strategy access'
-    ]
+    id: 'revenue',
+    name: 'Revenue Conversion',
+    desc: 'Stop losing leads to slow follow-up or poor sales processes.',
+    popular: false,
+    includes: ['Full CRM installation', 'Speed-to-lead sequence', 'Proposal nudge automation', 'Pipeline dashboards']
   }
 ];
 
-const FEATURE_TIERS = [
-  { tier: 'Tier 1', addon: 'Base / Included', features: 'Standard Business Pages, Lead Capture Form, Review Proof Section' },
-  { tier: 'Tier 2', addon: '$97-$147/mo', features: 'All Tier 1 features + Local SEO Structure, Booking/Appointment Flow' },
-  { tier: 'Tier 3', addon: '$147-$197/mo', features: 'All Tier 2 features + CRM/Lead Routing, Review Capture Automation, Analytics Dashboard' },
-  { tier: 'Tier 4', addon: '$497/mo', features: 'All Tier 3 features + Part-Time Manager Support' },
-  { tier: 'Tier 5', addon: 'Custom', features: 'All features + Dedicated Manager, Custom Integration/API' }
-];
-
-const FEATURE_CATALOG = [
+const SERVICE_PRICING = [
   {
-    id: 1,
-    name: 'Standard Business Pages (5)',
-    tier: 'Tier 1+',
-    complexity: 'Low',
-    addon: 'N/A (base)',
-    purpose: 'The foundational pages that establish your business online presence.'
+    tier: 'Tier 1',
+    price: 'Base / Included',
+    title: 'Core Website Foundation',
+    features: 'Standard Business Pages, Lead Capture Form, Review Proof Section'
   },
   {
-    id: 2,
-    name: 'Lead Capture Form',
-    tier: 'Tier 1+',
-    complexity: 'Low-Medium',
-    addon: 'Included',
-    purpose: 'Captures visitor contact details to convert traffic into actionable leads.'
+    tier: 'Tier 2',
+    price: '$97-$147/mo',
+    title: 'Local Conversion Layer',
+    features: 'All Tier 1 features + Local SEO Structure, Booking/Appointment Flow'
   },
   {
-    id: 3,
-    name: 'Review Proof Section',
-    tier: 'Tier 1+',
-    complexity: 'Low-Medium',
-    addon: 'Included',
-    purpose: 'Builds social proof and trust by displaying real customer reviews prominently on the site.'
+    tier: 'Tier 3',
+    price: '$147-$197/mo',
+    title: 'Automation & Reporting',
+    features: 'All Tier 2 features + CRM/Lead Routing, Review Capture Automation, Analytics Dashboard'
   },
   {
-    id: 4,
-    name: 'Local SEO Structure',
-    tier: 'Tier 2+',
-    complexity: 'Medium',
-    addon: '$97/mo add-on for Tier 1',
-    purpose: 'Ensures the website is discoverable on local search results and maps for the target service area.'
+    tier: 'Tier 4',
+    price: '$497/mo',
+    title: 'Managed Growth Support',
+    features: 'All Tier 3 features + Part-Time Manager Support'
   },
   {
-    id: 5,
-    name: 'Booking / Appointment Flow',
-    tier: 'Tier 2+',
-    complexity: 'Medium-High',
-    addon: '$147/mo add-on',
-    purpose: 'Allows clients to self-schedule appointments online, reducing administrative burden and missed opportunities.'
-  },
-  {
-    id: 6,
-    name: 'CRM / Lead Routing',
-    tier: 'Tier 3+',
-    complexity: 'High',
-    addon: '$197/mo add-on',
-    purpose: 'Organizes incoming leads into a structured pipeline and routes them to the right team member for timely follow-up.'
-  },
-  {
-    id: 7,
-    name: 'Review Capture Automation',
-    tier: 'Tier 3+',
-    complexity: 'High',
-    addon: '$147/mo add-on',
-    purpose: 'Systematically requests and collects reviews from satisfied clients post-service to grow online reputation.'
-  },
-  {
-    id: 8,
-    name: 'Analytics / Reporting Dashboard',
-    tier: 'Tier 3+',
-    complexity: 'High',
-    addon: '$197/mo add-on',
-    purpose: 'Provides a centralized view of website performance, lead volume, and conversion metrics for data-driven decisions.'
-  },
-  {
-    id: 9,
-    name: 'Part-Time Manager Support',
-    tier: 'Tier 4+',
-    complexity: 'High',
-    addon: '$497/mo add-on',
-    purpose: 'Provides dedicated part-time digital management to handle ongoing website updates, campaign monitoring, and team coordination.'
-  },
-  {
-    id: 10,
-    name: 'Dedicated Manager',
     tier: 'Tier 5',
-    complexity: 'Very High',
-    addon: 'Custom',
-    purpose: 'Full-time strategic account management for businesses requiring deep, hands-on digital oversight and custom solutions.'
-  },
-  {
-    id: 11,
-    name: 'Custom Integration / API',
-    tier: 'Tier 5',
-    complexity: 'Very High',
-    addon: 'Custom',
-    purpose: 'Connects the website with external business systems through custom-built API integrations.'
+    price: 'Custom',
+    title: 'Dedicated Growth Infrastructure',
+    features: 'All features + Dedicated Manager, Custom Integration/API'
   }
 ];
 
-const ROADMAP_STEPS = [
-  {
-    title: 'Days 1-30: Stabilize and measure',
-    desc: 'Access audit, baseline assessments, analytics deployment, critical website repairs, GBP & business listing cleanup, basic review workflow activation, CRM/follow-up quick wins, and AI crawler visibility verification.'
-  },
-  {
-    title: 'Days 31-60: Build visibility and trust',
-    desc: 'Service area and localized landing page expansion, local citation cleanup, search indexing optimizations, trust portfolio & reviews acceleration, topical authority blueprint, and competitor gap resolution.'
-  },
-  {
-    title: 'Days 61-90: Generate and convert leads',
-    desc: 'High-conversion campaign landing pages, CRM automated follow-up sequences, quote nudges, professional sales scripts, targeted local media campaigns, live AI visibility reporting, and full unified dashboards.'
-  },
-  {
-    title: 'Ongoing: Optimize and scale',
-    desc: 'Deep monthly analytical reports, conversion rate optimization sprints, prompt citation monitoring on ChatGPT & Copilot, continuous authority footprint expansion, and customer referral & reactivation campaigns.'
-  }
+const DISCOVERY_GAPS = [
+  'Weak website conversion',
+  'Not enough qualified leads',
+  'Slow follow-up',
+  'Poor local visibility',
+  'No tracking or reporting',
+  'Manual admin bottlenecks'
 ];
 
-const HOME_SERVICES = [
-  {
-    title: 'Acquisition Architecture',
-    icon: Eye,
-    desc: 'Search, maps, AI answer visibility, and demand channels structured into one measurable acquisition layer.',
-    badge: 'Qualified demand flow',
-    bullets: ['Local SEO systems', 'AI citation readiness', 'Search footprint control']
-  },
-  {
-    title: 'Conversion Systems',
-    icon: Send,
-    desc: 'Website, funnel, and booking paths designed to convert attention into calls, forms, and tracked opportunities.',
-    badge: 'Cleaner buyer path',
-    bullets: ['Conversion pages', 'Booking flow setup', 'Lead capture optimization']
-  },
-  {
-    title: 'Trust Infrastructure',
-    icon: ShieldCheck,
-    featured: true,
-    desc: 'Review, proof, and authority assets that make the business easier to evaluate and choose in competitive markets.',
-    badge: 'Credibility at every step',
-    bullets: ['Review acquisition', 'Proof architecture', 'Authority footprint']
-  },
-  {
-    title: 'Revenue Operations',
-    icon: Settings,
-    desc: 'CRM routing, speed-to-lead, reporting, and reactivation workflows that reduce leakage after first contact.',
-    badge: 'Less revenue leakage',
-    bullets: ['CRM routing', 'Missed-call recovery', 'Pipeline reporting']
-  }
+const DISCOVERY_PACKAGES = [
+  'Foundation Sprint',
+  'Growth System Buildout',
+  'Revenue Conversion',
+  'Custom Plan'
 ];
 
-const TRUST_CHECKPOINTS = [
-  'Measurement-first buildout with clear attribution',
-  'Faster lead response through CRM and routing automation',
-  'Search, review, and website proof aligned as one system'
+const DISCOVERY_TIME_SLOTS = [
+  '09:00 AM',
+  '10:30 AM',
+  '01:00 PM',
+  '02:30 PM',
+  '04:00 PM'
 ];
 
-const SUCCESS_STORIES = [
-  {
-    title: 'Scaling Qualified Local Demand',
-    desc: 'Search visibility, proof sections, and booking paths aligned into a single acquisition layer.',
-    image: infrastructureImage
-  },
-  {
-    title: 'Operational Revenue Control',
-    desc: 'Follow-up workflows, dashboard reporting, and missed-opportunity recovery in one managed system.',
-    image: heroImage
-  }
-];
+// ==========================================
+// COMPONENTS
+// ==========================================
+const Preloader = ({ onComplete }) => {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    let current = 0;
+    const interval = setInterval(() => {
+      current += Math.floor(Math.random() * 15) + 5;
+      if (current >= 100) {
+        current = 100;
+        clearInterval(interval);
+        setTimeout(onComplete, 800);
+      }
+      setProgress(current);
+    }, 150);
+    return () => clearInterval(interval);
+  }, [onComplete]);
 
-const PRODUCT_IMAGE_FEATURES = [
-  {
-    title: 'Visibility Command Center',
-    eyebrow: 'Search + Maps + AI Visibility',
-    desc: 'Unifies discovery signals, local search movement, AI citation readiness, and conversion paths into one operating view.',
-    image: productVisibilityImage
-  },
-  {
-    title: 'Revenue Operations Layer',
-    eyebrow: 'CRM + Follow-Up + Reporting',
-    desc: 'Connects lead routing, booking, automation, missed-call recovery, and reporting so opportunities do not disappear after first contact.',
-    image: productOperationsImage
-  }
-];
-
-const TIER_META = [
-  { code: 'T01', stage: 'Foundation', level: 35 },
-  { code: 'T02', stage: 'Buildout', level: 58 },
-  { code: 'T03', stage: 'Visibility', level: 72 },
-  { code: 'T04', stage: 'Conversion', level: 86 },
-  { code: 'T05', stage: 'Scale', level: 100 }
-];
-
-const BOOKING_SLOTS = ['09:00 AM', '10:30 AM', '01:00 PM', '02:30 PM', '04:00 PM'];
-
-const BOOKING_DAYS = ['01', '02', '03', '04', '05', '08', '09', '10', '11', '12', '15', '16', '17', '18', '19', '22', '23', '24', '25', '26'];
-
-const getInitialRoute = () => {
-  const view = new URLSearchParams(window.location.search).get('view');
-  if (view === 'products') return '/products';
-  if (view === 'pricing') return '/pricing';
-  if (view === 'discovery') return '/discovery';
-  if (view === 'booking') return '/booking';
-  return '/';
+  return (
+    <motion.div className="preloader" exit={{ y: "-100%", transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1] } }}>
+      <div className="loader-counter" data-count={progress.toString().padStart(3, '0')} style={{ '--progress': `${progress}%` }}>
+        {progress.toString().padStart(3, '0')}
+      </div>
+      <div className="loader-bar">
+        <div className="loader-progress" style={{ '--progress': `${progress}%` }} />
+      </div>
+    </motion.div>
+  );
 };
 
-const REPORTING_METRICS = {
-  visibility: [
-    { label: 'Search Impressions', value: '428K', icon: Eye },
-    { label: 'Local Map Views', value: '14.2K', icon: MapPin },
-    { label: 'GBP Direct Actions', value: '1.8K', icon: Zap },
-    { label: 'Web Citations Count', value: '180+', icon: Database }
-  ],
-  trust: [
-    { label: 'New Reviews Generated', value: '87', icon: ShieldCheck },
-    { label: 'Average Rating Status', value: '4.92', icon: TrendingUp },
-    { label: 'Review Recency Span', value: '<2 days', icon: Clock },
-    { label: 'Response Rate Score', value: '100%', icon: MessageSquare }
-  ],
-  capture: [
-    { label: 'Phone Call Volume', value: '624', icon: UserCheck },
-    { label: 'Form Submissions', value: '298', icon: Send },
-    { label: 'Self-Booked Meetings', value: '142', icon: Calendar },
-    { label: 'Chat Assistant Leads', value: '84', icon: Cpu }
-  ],
-  followup: [
-    { label: 'Avg Speed-to-Lead', value: '<45s', icon: Zap },
-    { label: 'Missed Call Recovery', value: '38%', icon: AlertCircle },
-    { label: 'Inbound Contact Rate', value: '92%', icon: UserCheck },
-    { label: 'Quote Reminders Sent', value: '480', icon: MessageSquare }
-  ],
-  conversion: [
-    { label: 'Lead-to-Appt Rate', value: '74%', icon: TrendingUp },
-    { label: 'Appt Show Rate Score', value: '96%', icon: UserCheck },
-    { label: 'Avg Quote Close Rate', value: '42%', icon: ShieldCheck },
-    { label: 'Cost Per Booked Job', value: '$34.50', icon: Settings }
-  ],
-  retention: [
-    { label: 'Repeat Customer Rate', value: '28%', icon: LineChart },
-    { label: 'Direct Referral Count', value: '42', icon: UserCheck },
-    { label: 'Reactivation Response', value: '18.4%', icon: Zap },
-    { label: 'Seasonal Booking Lift', value: '22%', icon: TrendingUp }
-  ],
-  ai_visibility: [
-    { label: 'AI Mentions Volume', value: '1.2K', icon: Cpu },
-    { label: 'ChatGPT Citations', value: '312', icon: Zap },
-    { label: 'Copilot Citation SOV', value: '44%', icon: TrendingUp },
-    { label: 'Answer Citation URLs', value: '82', icon: Database }
-  ]
+const CustomCursor = () => {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+
+  useEffect(() => {
+    const updateMousePosition = (e) => setMousePosition({ x: e.clientX, y: e.clientY });
+    const handleMouseOver = (e) => {
+      if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('.magnetic-target')) {
+        setIsHovering(true);
+      } else {
+        setIsHovering(false);
+      }
+    };
+    window.addEventListener('mousemove', updateMousePosition);
+    window.addEventListener('mouseover', handleMouseOver);
+    return () => {
+      window.removeEventListener('mousemove', updateMousePosition);
+      window.removeEventListener('mouseover', handleMouseOver);
+    };
+  }, []);
+
+  return (
+    <>
+      <motion.div className={`custom-cursor ${isHovering ? 'hovering' : ''}`} animate={{ x: mousePosition.x, y: mousePosition.y }} transition={{ type: "tween", ease: "backOut", duration: 0.1 }} />
+      <motion.div className={`cursor-follower ${isHovering ? 'hovering' : ''}`} animate={{ x: mousePosition.x, y: mousePosition.y }} transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.5 }} />
+    </>
+  );
 };
 
-function App() {
-  const [route, setRoute] = useState(getInitialRoute);
-  const [selectedFamily, setSelectedFamily] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMetricGroup, setSelectedMetricGroup] = useState('visibility');
-  const [expandedFeature, setExpandedFeature] = useState(null);
+const MagneticButton = ({ children, className, onClick, style }) => {
+  const ref = useRef(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
 
-  // prefilled package selection
-  const [prefilledPackage, setPrefilledPackage] = useState(null);
+  const handleMouse = (e) => {
+    const { clientX, clientY } = e;
+    const { height, width, left, top } = ref.current.getBoundingClientRect();
+    const middleX = clientX - (left + width / 2);
+    const middleY = clientY - (top + height / 2);
+    setPosition({ x: middleX * 0.3, y: middleY * 0.3 });
+  };
+  const reset = () => setPosition({ x: 0, y: 0 });
 
-  // Discovery Flow State
+  return (
+    <motion.button ref={ref} className={`magnetic-target ${className || ''}`} onMouseMove={handleMouse} onMouseLeave={reset} onClick={onClick} style={style} animate={{ x: position.x, y: position.y }} transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}>
+      {children}
+    </motion.button>
+  );
+};
+
+const SplitText = ({ text }) => (
+  <span style={{ display: 'inline-block', overflow: 'hidden' }}>
+    <motion.span initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: 0.2 }} style={{ display: 'inline-block' }}>
+      {text}
+    </motion.span>
+  </span>
+);
+
+const CSSGem = () => (
+  <div className="css-3d-gem-container">
+    <div className="css-3d-gem">
+      <div className="gem-face top-front" />
+      <div className="gem-face top-right" />
+      <div className="gem-face top-back" />
+      <div className="gem-face top-left" />
+      <div className="gem-face bottom-front" />
+      <div className="gem-face bottom-right" />
+      <div className="gem-face bottom-back" />
+      <div className="gem-face bottom-left" />
+    </div>
+  </div>
+);
+
+// ==========================================
+// VIEWS
+// ==========================================
+const HomeView = ({ handleAuditClick }) => (
+  <motion.div key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+    <section className="hero">
+      <CSSGem />
+      <div className="hero-title-container">
+        <h1 className="hero-title text-gradient"><SplitText text="SYSTEMS" /></h1>
+      </div>
+      <div className="hero-title-container">
+        <h1 className="hero-title text-gradient-primary"><SplitText text="THAT DELIVER." /></h1>
+      </div>
+      <motion.p className="hero-subtitle" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.8 }}>
+        We build scalable, predictable growth engines powered by advanced data systems and AI automation.
+      </motion.p>
+      <MagneticButton className="magnetic-btn" onClick={handleAuditClick}>
+        Book Audit <ArrowRight size={16} style={{ marginLeft: '8px' }} />
+      </MagneticButton>
+    </section>
+
+    <div className="section-marquee">
+      <motion.div className="marquee-content" animate={{ x: ["0%", "-50%"] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }}>
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="marquee-item">
+            <span>ACQUISITION</span> <Star size={40} />
+            <span>CONVERSION</span> <Star size={40} />
+            <span>OPERATIONS</span> <Star size={40} />
+          </div>
+        ))}
+      </motion.div>
+    </div>
+
+    <section className="content-section" style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(10px)' }}>
+      <div className="section-header">
+        <span className="section-sub">OUR PROCESS</span>
+        <h2 className="section-title text-gradient">Predictable Framework</h2>
+      </div>
+      <div className="roadmap-list">
+        {ROADMAP_STEPS.map((step, idx) => (
+          <motion.div key={idx} className="roadmap-item" initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6, delay: idx * 0.1 }}>
+            <div className="roadmap-num">0{idx + 1}</div>
+            <div className="roadmap-content">
+              <h3 className="text-gradient-primary">{step.title}</h3>
+              <p>{step.desc}</p>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+
+    <section className="content-section">
+      <div className="section-header">
+        <span className="section-sub">SYSTEM ARCHITECTURE</span>
+        <h2 className="section-title text-gradient">Growth Tiers</h2>
+      </div>
+      <div className="packages-grid">
+        {PACKAGE_TIERS.map((pkg, idx) => (
+          <motion.div key={pkg.id} className={`package-card magnetic-target ${pkg.popular ? 'popular' : ''}`} initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, delay: idx * 0.1 }}>
+            <h3 className="package-title text-gradient-primary">{pkg.name}</h3>
+            <p className="package-desc">{pkg.desc}</p>
+            <ul className="package-includes">
+              {pkg.includes.map((inc, i) => (
+                <li key={i}><Check size={18} /> {inc}</li>
+              ))}
+            </ul>
+            <MagneticButton className="magnetic-btn" style={{ position: 'relative', bottom: 'auto', right: 'auto', alignSelf: 'flex-start', width: 'auto', height: 'auto', padding: '1rem 2rem', borderRadius: '30px' }} onClick={handleAuditClick}>
+              Select Tier
+            </MagneticButton>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  </motion.div>
+);
+
+const ServiceCard = ({ feature, index, mousePos }) => {
+  const cardRef = useRef(null);
+  
+  // Track scroll progress relative to this specific card
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ["start start", "end start"]
+  });
+
+  // Scale down and fade as we scroll past it, creating a 3D depth effect
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.85]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.3]);
+
+  return (
+    <motion.div 
+      ref={cardRef}
+      className="awwwards-card service-sticky-card magnetic-target"
+      initial={{ opacity: 0, y: 150 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+      style={{ 
+        '--mouse-x': mousePos.x, 
+        '--mouse-y': mousePos.y,
+        scale,
+        opacity,
+        top: '15vh',
+        zIndex: index,
+      }}
+    >
+      <div className="awwwards-card-content service-card-split">
+        <div className="service-card-left">
+          <span className="card-num huge-num">{feature.id}</span>
+        </div>
+        <div className="service-card-right">
+          <h3 className="text-gradient-primary">{feature.title}</h3>
+          <p>{feature.desc}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const ServicesView = ({ mousePos, handleAuditClick }) => {
+  const { scrollYProgress } = useScroll();
+  const yBg = useTransform(scrollYProgress, [0, 1], [0, 300]);
+  const opacityBg = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+
+  return (
+    <motion.div key="services" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} style={{ background: 'var(--bg)' }}>
+      {/* Huge Services Hero */}
+      <section className="hero" style={{ height: '70vh', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+        <motion.div style={{ y: yBg, opacity: opacityBg, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <h1 className="hero-title text-gradient" style={{ fontSize: 'clamp(3.5rem, 12vw, 15rem)', marginLeft: 0 }}>
+            <SplitText text="CAPABILITIES" />
+          </h1>
+          <motion.p 
+            className="hero-subtitle" 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
+            style={{ margin: '2rem auto 0', fontSize: 'clamp(1rem, 2vw, 1.5rem)' }}
+          >
+            A unified suite of growth systems engineered for scale.
+          </motion.p>
+        </motion.div>
+      </section>
+
+      <section className="content-section" style={{ paddingTop: 0 }}>
+        <div className="services-stack-container">
+          {ALL_SERVICES.map((feature, idx) => (
+            <ServiceCard key={feature.id} feature={feature} index={idx} mousePos={mousePos} />
+          ))}
+        </div>
+      </section>
+
+      <section className="content-section services-pricing-section">
+        <div className="section-header services-pricing-header">
+          <span className="section-sub">SERVICE PRICING</span>
+          <h2 className="section-title text-gradient">Website Feature Tiers</h2>
+          <p>
+            Start with the essentials, then add local visibility, booking, automation, reporting, and management support as the system matures.
+          </p>
+        </div>
+
+        <div className="pricing-tier-grid">
+          {SERVICE_PRICING.map((item, idx) => (
+            <motion.div
+              key={item.tier}
+              className={`pricing-tier-card magnetic-target ${idx === 2 ? 'featured' : ''}`}
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.7, delay: idx * 0.08 }}
+            >
+              <div className="pricing-tier-topline">
+                <span>{item.tier}</span>
+                <strong>{item.price}</strong>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.features}</p>
+              <button type="button" className="pricing-tier-cta magnetic-target" onClick={handleAuditClick}>
+                Discuss Tier <ArrowRight size={16} />
+              </button>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+    </motion.div>
+  );
+};
+
+const BookingView = () => {
   const [discoveryStep, setDiscoveryStep] = useState(1);
+  const [submitted, setSubmitted] = useState(false);
   const [discoveryData, setDiscoveryData] = useState({
     businessName: '',
     contactName: '',
@@ -515,987 +414,544 @@ function App() {
       website: '',
       crm: '',
       booking: '',
-      analytics: '',
-      ads: ''
+      analytics: ''
     },
     preferredDate: '',
     preferredTime: '',
     notes: ''
   });
 
-  // Booking Page State
-  const [bookingData, setBookingData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    website: '',
-    packageInterest: '',
-    preferredDate: '',
-    preferredTime: '',
-    timezone: 'UTC-5 (EST)',
-    callType: 'Discovery Call',
-    message: ''
-  });
-
-  const [bookingConfirmed, setBookingConfirmed] = useState(null);
-  const [discoveryStatus, setDiscoveryStatus] = useState(null);
-
-  // Scroll to top on route change
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [route]);
-
-  const handleRoute = (path) => {
-    setRoute(path);
+  const updateField = (field, value) => {
+    setDiscoveryData((current) => ({ ...current, [field]: value }));
   };
 
-  const handleDiscoveryPackageSelect = (pkgName) => {
-    setDiscoveryData(prev => ({ ...prev, package: pkgName }));
-    setBookingData(prev => ({ ...prev, packageInterest: pkgName }));
-    setPrefilledPackage(pkgName);
-    setRoute('/discovery');
-    setDiscoveryStep(1);
+  const updateTool = (field, value) => {
+    setDiscoveryData((current) => ({
+      ...current,
+      tools: { ...current.tools, [field]: value }
+    }));
   };
 
-  // Filter Product Systems
-  const filteredSystems = PRODUCT_SYSTEMS.filter(sys => {
-    const matchesFamily = selectedFamily === 'all' || sys.familyId === selectedFamily;
-    const matchesSearch = sys.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          sys.job.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFamily && matchesSearch;
-  });
-
-  const toggleProblem = (prob) => {
-    setDiscoveryData(prev => {
-      const alreadyHas = prev.problems.includes(prob);
-      const nextProblems = alreadyHas 
-        ? prev.problems.filter(p => p !== prob) 
-        : [...prev.problems, prob];
-      return { ...prev, problems: nextProblems };
-    });
+  const toggleProblem = (problem) => {
+    setDiscoveryData((current) => ({
+      ...current,
+      problems: current.problems.includes(problem)
+        ? current.problems.filter((item) => item !== problem)
+        : [...current.problems, problem]
+    }));
   };
 
-  const handleDiscoverySubmit = (mode) => {
-    if (!discoveryData.businessName || !discoveryData.contactName || !discoveryData.email) {
-      alert("Please complete the required details: Business Name, Contact Person, and Email.");
-      return;
-    }
-    setDiscoveryStatus(mode === 'queue' ? 'Added to Call Agent Queue' : 'Proceeding to Booking');
-    if (mode === 'booking') {
-      // Transfer to booking
-      setBookingData(prev => ({
-        ...prev,
-        name: discoveryData.contactName,
-        email: discoveryData.email,
-        phone: discoveryData.phone,
-        company: discoveryData.businessName,
-        website: discoveryData.websiteUrl,
-        packageInterest: discoveryData.package || prefilledPackage || '',
-        preferredDate: discoveryData.preferredDate,
-        preferredTime: discoveryData.preferredTime
-      }));
-      setRoute('/booking');
-    } else {
-      setRoute('/thank-you');
-    }
+  const canGoNext = discoveryStep !== 1 || Boolean(discoveryData.businessName && discoveryData.contactName && discoveryData.email);
+  const selectedPackage = discoveryData.package || 'Custom Plan';
+  const selectedSchedule = discoveryData.preferredDate
+    ? `${discoveryData.preferredDate}${discoveryData.preferredTime ? ` at ${discoveryData.preferredTime}` : ''}`
+    : '-';
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setSubmitted(true);
   };
 
-  const handleBookingSubmit = (e) => {
-    e.preventDefault();
-    if (!bookingData.name || !bookingData.email || !bookingData.company) {
-      alert("Please enter Name, Email and Company Name to book the slot.");
-      return;
-    }
-    setBookingConfirmed({ ...bookingData });
-    setRoute('/thank-you');
-  };
-
-  return (
-    <div className="app-container">
-      {/* ==================== HEADER ==================== */}
-      <header className="site-header">
-        <div className="nav-shell">
-          <button className="logo" onClick={() => handleRoute('/')} aria-label="Go to homepage">
-            <Layers className="logo-green" size={24} />
-            <span>Gemfield<span className="logo-green"> Consulting</span></span>
-          </button>
-          <nav className="nav-links" aria-label="Primary navigation">
-            <button className={`nav-link ${route === '/' ? 'active' : ''}`} onClick={() => handleRoute('/')}>Home</button>
-            <button className={`nav-link ${route === '/products' ? 'active' : ''}`} onClick={() => handleRoute('/products')}>Products</button>
-            <button className={`nav-link ${route === '/pricing' ? 'active' : ''}`} onClick={() => handleRoute('/pricing')}>Pricing</button>
-            <button className={`nav-link ${route === '/discovery' ? 'active' : ''}`} onClick={() => handleRoute('/discovery')}>Discovery</button>
-          </nav>
-          <button className="cta-button" onClick={() => { setPrefilledPackage(''); handleRoute('/booking'); }}>
-            <PhoneCall size={16} />
-            <span>Book Call</span>
+  const renderStep = () => {
+    if (submitted) {
+      return (
+        <div className="discovery-complete">
+          <span className="discovery-step-pill">Request received</span>
+          <h2>Discovery Call Queued</h2>
+          <p>
+            Your discovery profile is ready for review. We will use these details to identify the highest-priority growth leaks before the call.
+          </p>
+          <button type="button" className="discovery-primary-btn magnetic-target" onClick={() => setSubmitted(false)}>
+            Edit Details
           </button>
         </div>
-      </header>
+      );
+    }
 
-      {/* ==================== PATHWAY RENDERING ==================== */}
+    if (discoveryStep === 1) {
+      return (
+        <>
+          <span className="discovery-step-pill">Step 1 of 4</span>
+          <h2>Prospect Business Profile</h2>
+          <p className="discovery-step-copy">Help call agents identify high-priority operational leaks.</p>
 
-      {/* 1. LANDING PAGE ROUTE */}
-      {route === '/' && (
-        <div className="fade-in">
-          {/* HERO */}
-          <section className="hero-section image-hero" style={{ '--hero-image': `url(${infrastructureImage})` }}>
-            <div className="hero-content">
-              <div className="hero-subtitle">Gemfield Growth Infrastructure</div>
-              <h1 className="hero-title">
-                Powering Your Growth Infrastructure with Precision.
-              </h1>
-              <p className="hero-description">
-                Gemfield builds the systems behind modern service-business growth: visibility, credibility, lead capture, follow-up automation, conversion, and reporting that shows what is actually working.
-              </p>
-              <div className="hero-ctas">
-                <button className="btn-primary" onClick={() => handleRoute('/booking')}>Start Growth Audit</button>
-                <button className="btn-secondary" onClick={() => handleRoute('/products')}>Explore Systems</button>
-              </div>
-            </div>
-          </section>
-
-          {/* SERVICE CARDS */}
-          <section className="section-wrapper service-showcase">
-            <div className="section-hdr service-hdr">
-              <span className="section-label">Technical Specializations</span>
-              <h2 className="section-title">Systems engineered for discovery, conversion, and revenue control.</h2>
-              <p className="section-subtitle">From first search to booked revenue, Gemfield packages the operational layers that make service businesses easier to find, trust, choose, and measure.</p>
-            </div>
-            <div className="service-grid">
-              {HOME_SERVICES.map(service => {
-                const ServiceIcon = service.icon;
-                return (
-                  <article key={service.title} className={`service-card glass-panel ${service.featured ? 'featured' : ''}`}>
-                    <div className="service-icon">
-                      <ServiceIcon size={24} />
-                    </div>
-                    <h3>{service.title}</h3>
-                    <p>{service.desc}</p>
-                    <div className="service-badge"><Check size={15} /> {service.badge}</div>
-                    <ul className="service-list">
-                      {service.bullets.map(item => <li key={item}>{item}</li>)}
-                    </ul>
-                    <button className="service-link" onClick={() => handleDiscoveryPackageSelect('Custom Plan')}>
-                      Request review <ArrowRight size={15} />
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="section-wrapper infrastructure-section">
-            <div className="infrastructure-media">
-              <img src={heroImage} alt="Gemfield team reviewing growth performance dashboards" />
-            </div>
-            <div className="infrastructure-copy">
-              <span className="section-label">Trusted Operating Layer</span>
-              <h2 className="section-title">Why operators trust Gemfield.</h2>
-              <p className="section-subtitle">We connect the visible front end of growth with the operational back end: tracking, workflows, proof, and follow-up. The result is a cleaner growth system with fewer blind spots.</p>
-              <ul className="trust-checklist">
-                {TRUST_CHECKPOINTS.map(item => (
-                  <li key={item}><Check size={16} /> {item}</li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          <section className="section-wrapper success-section">
-            <div className="section-hdr service-hdr">
-              <span className="section-label">Success Stories</span>
-              <h2 className="section-title">Modern infrastructure for practical growth problems.</h2>
-            </div>
-            <div className="success-grid">
-              {SUCCESS_STORIES.map(story => (
-                <article key={story.title} className="success-card" style={{ '--success-image': `url(${story.image})` }}>
-                  <div className="success-card-content">
-                    <h3>{story.title}</h3>
-                    <p>{story.desc}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          {/* HOW IT WORKS */}
-          <section className="section-wrapper" style={{ borderTop: '1px solid var(--border-color)' }}>
-            <div className="section-hdr">
-              <span className="section-label">Our Philosophy</span>
-              <h2 className="section-title">How Gemfield Works</h2>
-              <p className="section-subtitle">Diagnosis is step one. The real product is gap closure: fix the foundation, build the system, track the result, and optimize the next bottleneck.</p>
-            </div>
-            <div className="workflow-grid">
-              <div className="workflow-card glass-panel">
-                <div className="workflow-num">01</div>
-                <h3>Audit the Growth System</h3>
-                <p>We deeply map out and check every current customer touchpoint and track conversions.</p>
-              </div>
-              <div className="workflow-card glass-panel">
-                <div className="workflow-num">02</div>
-                <h3>Find High-Value Gaps</h3>
-                <p>Locate the biggest holes where prospects leak out of your acquisition pipeline.</p>
-              </div>
-              <div className="workflow-card glass-panel">
-                <div className="workflow-num">03</div>
-                <h3>Build Infrastructure</h3>
-                <p>Deploy AI chatbots, booking engines, reputational automation, and Local SEO systems.</p>
-              </div>
-              <div className="workflow-card glass-panel">
-                <div className="workflow-num">04</div>
-                <h3>Track Real Results</h3>
-                <p>Implement dashboard reporting to observe visibility, bookings, and response speed.</p>
-              </div>
-              <div className="workflow-card glass-panel">
-                <div className="workflow-num">05</div>
-                <h3>Optimize Next Bottleneck</h3>
-                <p>Once foundation is fixed, we shift focus to continuous lead flow scaling retainers.</p>
-              </div>
-            </div>
-          </section>
-
-          {/* DELIVER ROADMAP TIMELINE */}
-          <section className="section-wrapper">
-            <div className="section-hdr">
-              <span className="section-label">Execution Strategy</span>
-              <h2 className="section-title">Our Delivery Roadmap</h2>
-              <p className="section-subtitle">A highly calibrated, structured approach to onboarding and scaling your operations.</p>
-            </div>
-            <div className="roadmap-timeline">
-              {ROADMAP_STEPS.map((step, idx) => (
-                <div key={idx} className="roadmap-node">
-                  <div className="roadmap-dot"></div>
-                  <div className="roadmap-content glass-panel">
-                    <div className="roadmap-title">{step.title}</div>
-                    <p className="roadmap-desc">{step.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* 2. PRODUCTS / SYSTEMS SECTION */}
-      {route === '/products' && (
-        <div className="section-wrapper fade-in">
-          <div className="section-hdr">
-            <span className="section-label">Our Capabilities</span>
-            <h2 className="section-title">Growth Products & Systems</h2>
-            <p className="section-subtitle">We build and improve the systems that help your business get found, look credible, capture leads, follow up fast, and maximize conversion.</p>
+          <div className="discovery-field">
+            <label htmlFor="businessName">Business Name *</label>
+            <input
+              id="businessName"
+              type="text"
+              value={discoveryData.businessName}
+              onChange={(event) => updateField('businessName', event.target.value)}
+              placeholder="e.g. Pro Plumbing Services"
+              required
+            />
           </div>
 
-          {/* Search Filter Bar */}
-          <div className="search-filter-bar">
-            <div className="search-input-wrap">
-              <Search size={18} />
-              <input 
-                type="text" 
-                placeholder="Search product systems (e.g. SEO, CRM, review...)" 
-                className="search-input"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+          <div className="discovery-field">
+            <label htmlFor="contactName">Contact Person *</label>
+            <input
+              id="contactName"
+              type="text"
+              value={discoveryData.contactName}
+              onChange={(event) => updateField('contactName', event.target.value)}
+              placeholder="John Doe"
+              required
+            />
+          </div>
+
+          <div className="discovery-field-grid">
+            <div className="discovery-field">
+              <label htmlFor="email">Email Address *</label>
+              <input
+                id="email"
+                type="email"
+                value={discoveryData.email}
+                onChange={(event) => updateField('email', event.target.value)}
+                placeholder="john@proplumbing.com"
+                required
+              />
+            </div>
+            <div className="discovery-field">
+              <label htmlFor="phone">Phone Number</label>
+              <input
+                id="phone"
+                type="tel"
+                value={discoveryData.phone}
+                onChange={(event) => updateField('phone', event.target.value)}
+                placeholder="(555) 019-2834"
               />
             </div>
           </div>
 
-          {/* Families tabs */}
-          <div className="families-tabs">
-            {PRODUCT_FAMILIES.map(fam => (
-              <button 
-                key={fam.id} 
-                className={`family-tab ${selectedFamily === fam.id ? 'active' : ''}`}
-                onClick={() => setSelectedFamily(fam.id)}
-              >
-                {fam.name}
-              </button>
-            ))}
+          <div className="discovery-field">
+            <label htmlFor="websiteUrl">Website URL</label>
+            <input
+              id="websiteUrl"
+              type="url"
+              value={discoveryData.websiteUrl}
+              onChange={(event) => updateField('websiteUrl', event.target.value)}
+              placeholder="https://proplumbing.com"
+            />
+          </div>
+        </>
+      );
+    }
+
+    if (discoveryStep === 2) {
+      return (
+        <>
+          <span className="discovery-step-pill">Step 2 of 4</span>
+          <h2>Operational Gap Focus</h2>
+          <p className="discovery-step-copy">Capture the business context and the problems creating revenue leakage.</p>
+
+          <div className="discovery-field-grid">
+            <div className="discovery-field">
+              <label htmlFor="industry">Industry</label>
+              <input
+                id="industry"
+                type="text"
+                value={discoveryData.industry}
+                onChange={(event) => updateField('industry', event.target.value)}
+                placeholder="Home services, healthcare, legal..."
+              />
+            </div>
+            <div className="discovery-field">
+              <label htmlFor="serviceArea">Service Area</label>
+              <input
+                id="serviceArea"
+                type="text"
+                value={discoveryData.serviceArea}
+                onChange={(event) => updateField('serviceArea', event.target.value)}
+                placeholder="City, region, or market"
+              />
+            </div>
           </div>
 
-          <div className="product-image-grid">
-            {PRODUCT_IMAGE_FEATURES.map(feature => (
-              <article key={feature.title} className="product-image-card" style={{ '--product-image': `url(${feature.image})` }}>
-                <div className="product-image-content">
-                  <span>{feature.eyebrow}</span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.desc}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="product-tier-ladder glass-panel">
-            <div>
-              <span className="section-label">Tier Mapping</span>
-              <h3>Choose the implementation depth before choosing the module.</h3>
-              <p>Each product can run as a repair sprint, full buildout, visibility expansion, conversion layer, or scale retainer.</p>
-            </div>
-            <div className="tier-ladder-grid">
-              {PACKAGE_TIERS.map((pkg, idx) => {
-                const meta = TIER_META[idx];
-                return (
-                  <button key={pkg.id} className={`tier-ladder-card ${pkg.popular ? 'popular' : ''}`} onClick={() => handleDiscoveryPackageSelect(pkg.name)}>
-                    <span>{meta.code}</span>
-                    <strong>{meta.stage}</strong>
-                    <small>{pkg.name}</small>
-                    <i style={{ '--tier-level': `${meta.level}%` }} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Product Systems Grid */}
-          <div className="systems-grid">
-            {filteredSystems.map(sys => {
-              // icon/badge color mapping
-              let styleClass = 'tag-foundation';
-              if (sys.familyId === 'website') styleClass = 'tag-website';
-              if (sys.familyId === 'visibility') styleClass = 'tag-visibility';
-              if (sys.familyId === 'trust') styleClass = 'tag-trust';
-              if (sys.familyId === 'leads') styleClass = 'tag-leads';
-              if (sys.familyId === 'ops') styleClass = 'tag-ops';
-
-              const parentFamilyName = PRODUCT_FAMILIES.find(f => f.id === sys.familyId)?.name || 'Product System';
-
-              return (
-                <div key={sys.id} className="system-card glass-panel fade-in">
-                  <div className="system-card-top">
-                    <span className={`system-tag ${styleClass}`}>{parentFamilyName}</span>
-                    <h3>{sys.name}</h3>
-                    <p className="system-job"><strong>Problem/Job:</strong> {sys.job}</p>
-                  </div>
-                  <div>
-                    <div className="system-outcome">
-                      <strong>Outcome:</strong> {sys.outcome}
-                    </div>
-                    <div className="system-card-cta" onClick={() => handleDiscoveryPackageSelect('Custom Plan')}>
-                      Select for discovery <ChevronRight size={14} />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 3. TIERS / PACKAGES SECTION */}
-      {route === '/pricing' && (
-        <div className="fade-in">
-          {/* PACKAGE TIERS */}
-          <section className="section-wrapper">
-            <div className="section-hdr">
-              <span className="section-label">Investment Tiers</span>
-              <h2 className="section-title">Package Tiers</h2>
-              <p className="section-subtitle">Select the growth sprint that matches your business priority and operational bottleneck.</p>
-            </div>
-            <div className="packages-grid tier-highlight-grid">
-              {PACKAGE_TIERS.map((pkg, idx) => {
-                const meta = TIER_META[idx];
-                return (
-                <div key={pkg.id} className={`package-card glass-panel ${pkg.popular ? 'popular' : ''}`}>
-                  {pkg.popular && <div className="popular-badge">Recommended Starting Plan</div>}
-                  <div className="tier-code-row">
-                    <span>{meta.code}</span>
-                    <strong>{meta.stage}</strong>
-                  </div>
-                  <div className="tier-meter" style={{ '--tier-level': `${meta.level}%` }}><span /></div>
-                  <div className="package-hdr">
-                    <span className="package-badge">Growth Tier</span>
-                    <h3 className="package-name">{pkg.name}</h3>
-                    <p className="package-desc"><strong>Best for:</strong> {pkg.bestFor}</p>
-                  </div>
-                  <ul className="package-includes">
-                    {pkg.includes.map((inc, i) => (
-                      <li key={i}>{inc}</li>
-                    ))}
-                  </ul>
-                  <button className="package-cta" onClick={() => handleDiscoveryPackageSelect(pkg.name)}>
-                    Select &amp; Qualify
-                  </button>
-                </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* WEBSITE FEATURE TIERS */}
-          <section className="section-wrapper">
-            <div className="section-hdr">
-              <span className="section-label">Website Feature System</span>
-              <h2 className="section-title">Website Feature Tiers</h2>
-              <p className="section-subtitle">We build feature integration modules based on your monthly terms or standard base requirements.</p>
-            </div>
-            <div className="table-wrapper">
-              <table className="tiers-table">
-                <thead>
-                  <tr>
-                    <th>Tier Class</th>
-                    <th>Add-On / Range Price</th>
-                    <th>Module Capabilities Included</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {FEATURE_TIERS.map((ft, idx) => (
-                    <tr key={idx}>
-                      <td className="tier-highlight">{ft.tier}</td>
-                      <td>{ft.addon}</td>
-                      <td>{ft.features}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Expandable feature catalog */}
-            <div className="section-hdr" style={{ margin: '4rem auto 2rem' }}>
-              <h3 className="section-title" style={{ fontSize: '1.75rem' }}>Feature Catalog</h3>
-              <p className="section-subtitle">Standard complexity, add-on cost status, and product job details for each module.</p>
-            </div>
-            <div className="feature-catalog-grid">
-              {FEATURE_CATALOG.map(feat => {
-                const isExpanded = expandedFeature === feat.id;
-                return (
-                  <div 
-                    key={feat.id} 
-                    className="feature-catalog-card glass-panel"
-                    onClick={() => setExpandedFeature(isExpanded ? null : feat.id)}
-                  >
-                    <div className="catalog-hdr">
-                      <h4 className="catalog-title">{feat.name}</h4>
-                      <div className="catalog-meta">
-                        <span className="meta-pill meta-tier">{feat.tier}</span>
-                        <span className="meta-pill meta-complexity">{feat.complexity}</span>
-                      </div>
-                    </div>
-                    <div className="catalog-body">
-                      <p>{feat.purpose}</p>
-                      {isExpanded && (
-                        <div className="catalog-add-on fade-in" style={{ marginTop: '0.75rem', borderTop: '1px solid var(--border-color)', paddingTop: '0.5rem' }}>
-                          <strong>Add-On Cost Status:</strong> {feat.addon}
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ textAlign: 'right', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                      {isExpanded ? 'Collapse' : 'Details'}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* REPORTING / PROOF SECTION */}
-          <section className="section-wrapper">
-            <div className="section-hdr">
-              <span className="section-label">Measurable Outcomes</span>
-              <h2 className="section-title">Analytics &amp; Reporting Performance</h2>
-              <p className="section-subtitle">The specific categories, checkpoints, and benchmark metrics Gemfield tracks for operations.</p>
-            </div>
-            <div className="metrics-tabs">
-              {Object.keys(REPORTING_METRICS).map(group => (
-                <button 
-                  key={group}
-                  className={`metrics-tab ${selectedMetricGroup === group ? 'active' : ''}`}
-                  onClick={() => setSelectedMetricGroup(group)}
-                >
-                  {group.replace('_', ' ').toUpperCase()}
-                </button>
+          <fieldset className="discovery-fieldset">
+            <legend>Gap Problems</legend>
+            <div className="discovery-gap-grid">
+              {DISCOVERY_GAPS.map((problem) => (
+                <label key={problem} className={`discovery-gap-option ${discoveryData.problems.includes(problem) ? 'selected' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={discoveryData.problems.includes(problem)}
+                    onChange={() => toggleProblem(problem)}
+                  />
+                  <span>{problem}</span>
+                </label>
               ))}
             </div>
-            <div className="metrics-showcase">
-              {REPORTING_METRICS[selectedMetricGroup].map((met, idx) => {
-                const MetricIcon = met.icon;
-                return (
-                  <div key={idx} className="metric-card glass-panel fade-in">
-                    <div className="metric-icon"><MetricIcon size={22} strokeWidth={1.9} /></div>
-                    <div className="mock-val">{met.value}</div>
-                    <div className="metric-label">{met.label}</div>
-                  </div>
-                );
-              })}
+          </fieldset>
+        </>
+      );
+    }
+
+    if (discoveryStep === 3) {
+      return (
+        <>
+          <span className="discovery-step-pill">Step 3 of 4</span>
+          <h2>Systems & Package Context</h2>
+          <p className="discovery-step-copy">Map the current stack so implementation can be scoped accurately.</p>
+
+          <div className="discovery-field">
+            <label htmlFor="package">Starting Package</label>
+            <select
+              id="package"
+              value={discoveryData.package}
+              onChange={(event) => updateField('package', event.target.value)}
+            >
+              <option value="">Custom Plan</option>
+              {DISCOVERY_PACKAGES.map((packageName) => (
+                <option key={packageName} value={packageName}>{packageName}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="discovery-field-grid">
+            <div className="discovery-field">
+              <label htmlFor="websiteTool">Website Platform</label>
+              <input
+                id="websiteTool"
+                type="text"
+                value={discoveryData.tools.website}
+                onChange={(event) => updateTool('website', event.target.value)}
+                placeholder="WordPress, Webflow, Shopify..."
+              />
             </div>
-          </section>
-        </div>
-      )}
-
-      {/* 4. DISCOVERY CALL FLOW */}
-      {route === '/discovery' && (
-        <div className="section-wrapper fade-in">
-          <div className="discovery-container">
-            {/* Steps form panel */}
-            <div className="discovery-flow-box glass-panel">
-              <div className="discovery-hdr">
-                <span className="step-indicator">Step {discoveryStep} of 4</span>
-                <h2 className="step-title">
-                  {discoveryStep === 1 && "Prospect Business Profile"}
-                  {discoveryStep === 2 && "Primary Pipeline Gaps"}
-                  {discoveryStep === 3 && "Tools & Package Alignment"}
-                  {discoveryStep === 4 && "Select Discovery Slot"}
-                </h2>
-                <p className="section-subtitle">Help call agents identify high-priority operational leaks.</p>
-              </div>
-
-              {/* Step 1: Business Profile */}
-              {discoveryStep === 1 && (
-                <div className="fade-in">
-                  <div className="form-group">
-                    <label className="form-label">Business Name *</label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      placeholder="e.g. Pro Plumbing Services"
-                      value={discoveryData.businessName}
-                      onChange={(e) => setDiscoveryData({...discoveryData, businessName: e.target.value})}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Contact Person *</label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      placeholder="John Doe"
-                      value={discoveryData.contactName}
-                      onChange={(e) => setDiscoveryData({...discoveryData, contactName: e.target.value})}
-                    />
-                  </div>
-                  <div className="form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label">Email Address *</label>
-                      <input 
-                        type="email" 
-                        className="form-control" 
-                        placeholder="john@proplumbing.com"
-                        value={discoveryData.email}
-                        onChange={(e) => setDiscoveryData({...discoveryData, email: e.target.value})}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Phone Number</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder="(555) 019-2834"
-                        value={discoveryData.phone}
-                        onChange={(e) => setDiscoveryData({...discoveryData, phone: e.target.value})}
-                      />
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Website URL</label>
-                    <input 
-                      type="text" 
-                      className="form-control" 
-                      placeholder="https://proplumbing.com"
-                      value={discoveryData.websiteUrl}
-                      onChange={(e) => setDiscoveryData({...discoveryData, websiteUrl: e.target.value})}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Gaps & Problems */}
-              {discoveryStep === 2 && (
-                <div className="fade-in">
-                  <div className="form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label">Business Type / Industry</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder="e.g. HVAC, Dental Clinic, Legal"
-                        value={discoveryData.industry}
-                        onChange={(e) => setDiscoveryData({...discoveryData, industry: e.target.value})}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Service Area (locations)</label>
-                      <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder="e.g. Chicago Metro"
-                        value={discoveryData.serviceArea}
-                        onChange={(e) => setDiscoveryData({...discoveryData, serviceArea: e.target.value})}
-                      />
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Current Biggest Problems (Select Gaps)</label>
-                    <div className="problems-select-grid">
-                      {[
-                        'Not enough leads',
-                        'Weak website conversion',
-                        'Poor local visibility',
-                        'Weak reviews/reputation',
-                        'Slow follow-up',
-                        'No tracking/reporting',
-                        'Need AI/search visibility',
-                        'Need custom integration/API'
-                      ].map(prob => {
-                        const isSelected = discoveryData.problems.includes(prob);
-                        return (
-                          <div 
-                            key={prob}
-                            className={`problem-opt ${isSelected ? 'selected' : ''}`}
-                            onClick={() => toggleProblem(prob)}
-                          >
-                            {prob}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: Package & Tools */}
-              {discoveryStep === 3 && (
-                <div className="fade-in">
-                  <div className="form-group">
-                    <label className="form-label">Interested Growth Package</label>
-                    <select 
-                      className="form-control" 
-                      style={{ background: 'var(--bg-surface)' }}
-                      value={discoveryData.package}
-                      onChange={(e) => setDiscoveryData({...discoveryData, package: e.target.value})}
-                    >
-                      <option value="">-- Choose Package --</option>
-                      {PACKAGE_TIERS.map(p => (
-                        <option key={p.id} value={p.name}>{p.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Current Systems / Software Tools Used</label>
-                    <div className="form-grid-2" style={{ gap: '0.75rem' }}>
-                      <input 
-                        type="text" 
-                        placeholder="Website CMS (e.g. WordPress, Wix)" 
-                        className="form-control"
-                        value={discoveryData.tools.website}
-                        onChange={(e) => setDiscoveryData({
-                          ...discoveryData, 
-                          tools: { ...discoveryData.tools, website: e.target.value }
-                        })}
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="CRM System (e.g. HubSpot)" 
-                        className="form-control"
-                        value={discoveryData.tools.crm}
-                        onChange={(e) => setDiscoveryData({
-                          ...discoveryData, 
-                          tools: { ...discoveryData.tools, crm: e.target.value }
-                        })}
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Booking Calendar Tool" 
-                        className="form-control"
-                        value={discoveryData.tools.booking}
-                        onChange={(e) => setDiscoveryData({
-                          ...discoveryData, 
-                          tools: { ...discoveryData.tools, booking: e.target.value }
-                        })}
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Analytics Platforms" 
-                        className="form-control"
-                        value={discoveryData.tools.analytics}
-                        onChange={(e) => setDiscoveryData({
-                          ...discoveryData, 
-                          tools: { ...discoveryData.tools, analytics: e.target.value }
-                        })}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 4: Booking & Notes */}
-              {discoveryStep === 4 && (
-                <div className="fade-in">
-                  <div className="form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label">Preferred Date</label>
-                      <input 
-                        type="date" 
-                        className="form-control"
-                        value={discoveryData.preferredDate}
-                        onChange={(e) => setDiscoveryData({...discoveryData, preferredDate: e.target.value})}
-                      />
-                    </div>
-                    <div className="form-group">
-                    <label className="form-label">Preferred Time Slot</label>
-                      <input 
-                        type="time" 
-                        className="form-control"
-                        value={discoveryData.preferredTime}
-                        onChange={(e) => setDiscoveryData({...discoveryData, preferredTime: e.target.value})}
-                      />
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Additional notes for Call Agent</label>
-                    <textarea 
-                      className="form-control" 
-                      rows={3} 
-                      placeholder="Specify call agent hints or custom expectations..."
-                      value={discoveryData.notes}
-                      onChange={(e) => setDiscoveryData({...discoveryData, notes: e.target.value})}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="flow-navigation">
-                {discoveryStep > 1 ? (
-                  <button className="btn-secondary" onClick={() => setDiscoveryStep(discoveryStep - 1)}>
-                    Previous Step
-                  </button>
-                ) : <div />}
-
-                {discoveryStep < 4 ? (
-                  <button className="btn-primary" onClick={() => setDiscoveryStep(discoveryStep + 1)}>
-                    Next Step <ArrowRight size={14} style={{ marginLeft: '4px' }} />
-                  </button>
-                ) : (
-                  <div style={{ display: 'flex', gap: '0.75rem' }}>
-                    <button className="btn-secondary" onClick={() => handleDiscoverySubmit('queue')}>
-                      Send to Queue
-                    </button>
-                    <button className="btn-primary" onClick={() => handleDiscoverySubmit('booking')}>
-                      Continue to Booking
-                    </button>
-                  </div>
-                )}
-              </div>
+            <div className="discovery-field">
+              <label htmlFor="crmTool">CRM System</label>
+              <input
+                id="crmTool"
+                type="text"
+                value={discoveryData.tools.crm}
+                onChange={(event) => updateTool('crm', event.target.value)}
+                placeholder="HubSpot, GoHighLevel..."
+              />
             </div>
-
-            {/* Live summary side card */}
-            <div className="discovery-summary-box glass-panel">
-              <h3 className="summary-title">Discovery Summary</h3>
-              <div className="summary-detail">
-                <div className="summary-row">
-                  <span className="summary-lbl">Business Name:</span>
-                  <span className="summary-val">{discoveryData.businessName || '-'}</span>
-                </div>
-                <div className="summary-row">
-                  <span className="summary-lbl">Contact Person:</span>
-                  <span className="summary-val">{discoveryData.contactName || '-'}</span>
-                </div>
-                <div className="summary-row">
-                  <span className="summary-lbl">Email:</span>
-                  <span className="summary-val">{discoveryData.email || '-'}</span>
-                </div>
-                <div className="summary-row">
-                  <span className="summary-lbl">Phone:</span>
-                  <span className="summary-val">{discoveryData.phone || '-'}</span>
-                </div>
-                <div className="summary-row">
-                  <span className="summary-lbl">Gap Problems:</span>
-                  <span className="summary-val" style={{ textAlign: 'right', maxWidth: '180px' }}>
-                    {discoveryData.problems.length > 0 ? discoveryData.problems.join(', ') : 'None selected'}
-                  </span>
-                </div>
-                <div className="summary-row">
-                  <span className="summary-lbl">Starting Package:</span>
-                  <span className="summary-val">{discoveryData.package || prefilledPackage || 'Custom Plan'}</span>
-                </div>
-                <div className="summary-row">
-                  <span className="summary-lbl">Schedule:</span>
-                  <span className="summary-val">
-                    {discoveryData.preferredDate ? `${discoveryData.preferredDate} @ ${discoveryData.preferredTime || 'slot'}` : '-'}
-                  </span>
-                </div>
-              </div>
+            <div className="discovery-field">
+              <label htmlFor="bookingTool">Booking Tool</label>
+              <input
+                id="bookingTool"
+                type="text"
+                value={discoveryData.tools.booking}
+                onChange={(event) => updateTool('booking', event.target.value)}
+                placeholder="Calendly, Acuity, none..."
+              />
+            </div>
+            <div className="discovery-field">
+              <label htmlFor="analyticsTool">Analytics Platform</label>
+              <input
+                id="analyticsTool"
+                type="text"
+                value={discoveryData.tools.analytics}
+                onChange={(event) => updateTool('analytics', event.target.value)}
+                placeholder="GA4, Looker Studio, none..."
+              />
             </div>
           </div>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <span className="discovery-step-pill">Step 4 of 4</span>
+        <h2>Schedule & Call Notes</h2>
+        <p className="discovery-step-copy">Give the call agent timing preferences and any context worth knowing before outreach.</p>
+
+        <div className="discovery-field-grid">
+          <div className="discovery-field">
+            <label htmlFor="preferredDate">Preferred Date</label>
+            <input
+              id="preferredDate"
+              type="date"
+              value={discoveryData.preferredDate}
+              onChange={(event) => updateField('preferredDate', event.target.value)}
+            />
+          </div>
+          <div className="discovery-field">
+            <label htmlFor="preferredTime">Preferred Time Slot</label>
+            <select
+              id="preferredTime"
+              value={discoveryData.preferredTime}
+              onChange={(event) => updateField('preferredTime', event.target.value)}
+            >
+              <option value="">Select a time</option>
+              {DISCOVERY_TIME_SLOTS.map((slot) => (
+                <option key={slot} value={slot}>{slot}</option>
+              ))}
+            </select>
+          </div>
         </div>
-      )}
 
-      {/* 5. BOOKING PAGE */}
-      {route === '/booking' && (
-        <div className="booking-page fade-in">
-          <section className="booking-hero">
-            <div className="booking-copy">
-              <div className="system-status"><span /> SYSTEM_ACTIVE: DISCOVERY_READY</div>
-              <h1>Scale Your <span>Infrastructure</span> with Precision.</h1>
-              <p>Schedule a technical discovery call with Gemfield. We audit the growth stack, identify bottlenecks, and map a high-performance implementation roadmap for your service business.</p>
+        <div className="discovery-field">
+          <label htmlFor="notes">Additional Notes for Call Agent</label>
+          <textarea
+            id="notes"
+            value={discoveryData.notes}
+            onChange={(event) => updateField('notes', event.target.value)}
+            placeholder="Mention priorities, blockers, integrations, or expectations..."
+            rows={5}
+          />
+        </div>
+      </>
+    );
+  };
 
-              <div className="booking-testimonial">
-                <div className="testimonial-stars">*****</div>
-                <p>"Gemfield did not just improve the website. They gave us a measurable operating system for leads, reviews, follow-up, and booked opportunities."</p>
-                <div className="testimonial-author">
-                  <div>MC</div>
-                  <span><strong>Marcus Chen</strong><small>Owner, Nexis Systems</small></span>
-                </div>
-              </div>
+  return (
+    <motion.div
+      key="booking"
+      initial={{ opacity: 0, y: 100 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -100 }}
+      transition={{ duration: 0.8 }}
+      className="discovery-page"
+    >
+      <div className="discovery-hero">
+        <span className="section-sub">DISCOVERY CALL</span>
+        <h1 className="section-title text-gradient">Call Intake System</h1>
+        <p>Capture the operating details needed to diagnose gaps, route the conversation, and plan the next growth move.</p>
+      </div>
+
+      <motion.div
+        className="discovery-shell"
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, delay: 0.3 }}
+      >
+        <form className="discovery-card" onSubmit={handleSubmit}>
+          {renderStep()}
+
+          {!submitted && (
+            <div className="discovery-actions">
+              {discoveryStep > 1 ? (
+                <button
+                  type="button"
+                  className="discovery-secondary-btn magnetic-target"
+                  onClick={() => setDiscoveryStep((step) => step - 1)}
+                >
+                  Previous
+                </button>
+              ) : (
+                <span />
+              )}
+
+              {discoveryStep < 4 ? (
+                <button
+                  type="button"
+                  className="discovery-primary-btn magnetic-target"
+                  onClick={() => setDiscoveryStep((step) => step + 1)}
+                  disabled={!canGoNext}
+                >
+                  Next Step <ArrowRight size={18} />
+                </button>
+              ) : (
+                <button type="submit" className="discovery-primary-btn magnetic-target">
+                  Queue Call <Check size={18} />
+                </button>
+              )}
             </div>
+          )}
+        </form>
 
-            <form className="booking-terminal" onSubmit={handleBookingSubmit}>
-              <div className="terminal-header">
-                <div><Calendar size={17} /> COMMAND_INTERFACE: SCHEDULE_MODULE</div>
-                <span><i /> <i /> <i /></span>
+        <aside className="discovery-summary">
+          <h2>Discovery Summary</h2>
+          <div className="summary-divider" />
+          <div className="summary-row">
+            <span>Business Name:</span>
+            <strong>{discoveryData.businessName || '-'}</strong>
+          </div>
+          <div className="summary-row">
+            <span>Contact Person:</span>
+            <strong>{discoveryData.contactName || '-'}</strong>
+          </div>
+          <div className="summary-row">
+            <span>Email:</span>
+            <strong>{discoveryData.email || '-'}</strong>
+          </div>
+          <div className="summary-row">
+            <span>Phone:</span>
+            <strong>{discoveryData.phone || '-'}</strong>
+          </div>
+          <div className="summary-row">
+            <span>Gap Problems:</span>
+            <strong>{discoveryData.problems.length > 0 ? discoveryData.problems.join(', ') : 'None selected'}</strong>
+          </div>
+          <div className="summary-row">
+            <span>Starting Package:</span>
+            <strong>{selectedPackage}</strong>
+          </div>
+          <div className="summary-row">
+            <span>Schedule:</span>
+            <strong>{selectedSchedule}</strong>
+          </div>
+        </aside>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// ==========================================
+// MAIN APP COMPONENT
+// ==========================================
+function App() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [route, setRoute] = useState('/');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  
+  const yGrid = useTransform(scrollYProgress, [0, 1], [0, -500]);
+  const smoothYGrid = useSpring(yGrid, { stiffness: 50, damping: 20 });
+
+  const [mousePos, setMousePos] = useState({ x: '50%', y: '50%' });
+  const handleMouseMove = (e) => {
+    const x = (e.clientX / window.innerWidth) * 100;
+    const y = (e.clientY / window.innerHeight) * 100;
+    setMousePos({ x: `${x}%`, y: `${y}%` });
+  };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [route]);
+
+  const handleAuditClick = () => {
+    navigate('/booking');
+  };
+  
+  const navigate = (path) => {
+    setRoute(path);
+    setMenuOpen(false);
+  };
+
+  return (
+    <div className="app-wrapper" onMouseMove={handleMouseMove}>
+      <CustomCursor />
+      <div className="noise-overlay" />
+      
+      {/* Backgrounds */}
+      <div className="interactive-bg" style={{ '--mouse-x': mousePos.x, '--mouse-y': mousePos.y }} />
+      <motion.div className="grid-overlay" style={{ y: smoothYGrid }} />
+
+      {/* Fullscreen Menu Overlay */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div 
+            className="menu-overlay" 
+            initial={{ opacity: 0, clipPath: 'circle(0% at 100% 0)' }} 
+            animate={{ opacity: 1, clipPath: 'circle(150% at 100% 0)' }} 
+            exit={{ opacity: 0, clipPath: 'circle(0% at 100% 0)' }} 
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }} 
+            style={{ position: 'fixed', inset: 0, background: 'var(--bg)', zIndex: 105, padding: '10rem 4rem', overflowY: 'auto' }}
+          >
+            <div className="menu-overlay-inner">
+              {/* Left Side: Navigation Links */}
+              <div className="menu-nav-links">
+                <span className="menu-label">NAVIGATION</span>
+                {[
+                  { title: 'HOME', path: '/' },
+                  { title: 'SERVICES', path: '/services' },
+                  { title: 'DISCOVERY CALL', path: '/booking' },
+                  { title: 'CONTACT', action: () => { setMenuOpen(false); handleAuditClick(); } }
+                ].map((link, i) => (
+                  <motion.div 
+                    key={link.title}
+                    initial={{ opacity: 0, x: -50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -50 }}
+                    transition={{ duration: 0.5, delay: 0.2 + (i * 0.1) }}
+                  >
+                    <h2 
+                      className="menu-link magnetic-target" 
+                      onClick={() => link.path ? navigate(link.path) : link.action()} 
+                      style={{ color: route === link.path ? 'var(--primary)' : '#fff' }}
+                    >
+                      {link.title}
+                    </h2>
+                  </motion.div>
+                ))}
               </div>
 
-              <div className="terminal-body">
-                <div className="terminal-calendar">
-                  <div className="terminal-title-row">
-                    <strong>JUNE_2026</strong>
-                    <span><button type="button">&lt;</button><button type="button">&gt;</button></span>
-                  </div>
-                  <div className="calendar-weekdays">
-                    {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(day => <span key={day}>{day}</span>)}
-                  </div>
-                  <div className="calendar-grid">
-                    {BOOKING_DAYS.map(day => (
-                      <button
-                        type="button"
-                        key={day}
-                        className={bookingData.preferredDate === `2026-06-${day}` || (!bookingData.preferredDate && day === '10') ? 'selected' : ''}
-                        onClick={() => setBookingData({ ...bookingData, preferredDate: `2026-06-${day}` })}
-                      >
-                        {day}
-                      </button>
+              {/* Right Side: Contact Info */}
+              <motion.div 
+                className="menu-contact-info"
+                initial={{ opacity: 0, y: 50 }} 
+                animate={{ opacity: 1, y: 0 }} 
+                exit={{ opacity: 0, y: 50 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+              >
+                <div>
+                  <span className="menu-label">CONTACT INFO</span>
+                  <p className="menu-contact-text">hello@gemfield.com</p>
+                  <p className="menu-contact-text">+1 (555) 123-4567</p>
+                </div>
+                
+                <div>
+                  <span className="menu-label">OFFICE</span>
+                  <p className="menu-contact-subtext">
+                    123 Growth Avenue,<br />Suite 400<br />New York, NY 10012
+                  </p>
+                </div>
+
+                <div>
+                  <span className="menu-label">SOCIALS</span>
+                  <div className="menu-socials">
+                    {['LinkedIn', 'Twitter', 'Instagram'].map(social => (
+                      <span key={social} className="magnetic-target">{social}</span>
                     ))}
                   </div>
                 </div>
+              </motion.div>
+            </div>
 
-                <div className="terminal-slots">
-                  <strong>AVAILABLE_SLOTS (GMT-5)</strong>
-                  {BOOKING_SLOTS.map(slot => (
-                    <button
-                      type="button"
-                      key={slot}
-                      className={bookingData.preferredTime === slot || (!bookingData.preferredTime && slot === '10:30 AM') ? 'selected' : ''}
-                      onClick={() => setBookingData({ ...bookingData, preferredTime: slot })}
-                    >
-                      &gt;&gt; {slot}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <MagneticButton 
+              className="magnetic-btn" 
+              onClick={() => setMenuOpen(false)} 
+              style={{ position: 'absolute', top: '2rem', right: '4rem', bottom: 'auto', background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.2)' }}
+            >
+              CLOSE <X size={16} style={{ marginLeft: '8px' }} />
+            </MagneticButton>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-              <div className="terminal-fields">
-                <input required placeholder="Full name" value={bookingData.name} onChange={(e) => setBookingData({ ...bookingData, name: e.target.value })} />
-                <input required type="email" placeholder="Email address" value={bookingData.email} onChange={(e) => setBookingData({ ...bookingData, email: e.target.value })} />
-                <input required placeholder="Company name" value={bookingData.company} onChange={(e) => setBookingData({ ...bookingData, company: e.target.value })} />
-                <select value={bookingData.packageInterest} onChange={(e) => setBookingData({ ...bookingData, packageInterest: e.target.value })}>
-                  <option value="">Select growth tier</option>
-                  {PACKAGE_TIERS.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
-                </select>
-              </div>
-
-              <div className="terminal-footer-row">
-                <div>
-                  <span>SELECTED_PARAMETERS:</span>
-                  <strong>{bookingData.preferredDate || '2026-06-10'} // {bookingData.preferredTime || '10:30 AM'}</strong>
-                </div>
-                <button type="submit">INITIALIZE_CALL_SEQUENCE</button>
-              </div>
-
-              <div className="terminal-meta">
-                <span>Uptime: <strong>99.98%</strong></span>
-                <span>Avg_Latency: <strong>42ms</strong></span>
-                <span>ENCRYPTED_ENDPOINT_V2.1</span>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-
-      {/* 6. THANK YOU / CONFIRMATION STATE */}
-      {route === '/thank-you' && (
-        <div className="section-wrapper fade-in">
-          <div className="thank-you-card glass-panel">
-            <Check className="success-icon" size={48} />
-            <h2>Thank You!</h2>
+      <AnimatePresence mode="wait">
+        {isLoading ? (
+          <Preloader key="preloader" onComplete={() => setIsLoading(false)} />
+        ) : (
+          <motion.div key="app-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
             
-            {bookingConfirmed ? (
-              <div>
-                <p>Your discovery session slot is pre-booked and sent to our strategic team. We will send a calendar invitation soon.</p>
-                <div className="discovery-summary-box" style={{ background: 'var(--bg-surface-elevated)', textAlign: 'left', marginTop: '1.5rem' }}>
-                  <h4 style={{ marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>Confirmed Details:</h4>
-                  <p><strong>Contact Name:</strong> {bookingConfirmed.name}</p>
-                  <p><strong>Company:</strong> {bookingConfirmed.company}</p>
-                  <p><strong>Email Address:</strong> {bookingConfirmed.email}</p>
-                  <p><strong>Interest Tier:</strong> {bookingConfirmed.packageInterest || 'Custom Plan'}</p>
-                  <p><strong>Scheduled Slot:</strong> {bookingConfirmed.preferredDate || 'TBD'} at {bookingConfirmed.preferredTime || 'TBD'} ({bookingConfirmed.timezone})</p>
-                  <p><strong>Consultation Focus:</strong> {bookingConfirmed.callType}</p>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <p>Prospect has been logged into the system pipeline queue.</p>
-                <div className="discovery-summary-box" style={{ background: 'var(--bg-surface-elevated)', textAlign: 'left', marginTop: '1.5rem' }}>
-                  <h4 style={{ marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>Discovery Record:</h4>
-                  <p><strong>Business Name:</strong> {discoveryData.businessName}</p>
-                  <p><strong>Agent status:</strong> {discoveryStatus}</p>
-                  <p><strong>Package Choice:</strong> {discoveryData.package || 'Custom plan'}</p>
-                  <p><strong>Identified Gaps:</strong> {discoveryData.problems.join(', ')}</p>
-                </div>
-              </div>
-            )}
+            {/* Header */}
+            <header className="site-header">
+              <button className="logo-awwwards magnetic-target" onClick={() => navigate('/')}>
+                GEMFIELD.
+              </button>
+              <button className="menu-toggle magnetic-target" onClick={() => setMenuOpen(true)}>
+                MENU
+              </button>
+            </header>
 
-            <button className="btn-primary" style={{ marginTop: '2rem' }} onClick={() => {
-              setBookingConfirmed(null);
-              setDiscoveryData({
-                businessName: '',
-                contactName: '',
-                email: '',
-                phone: '',
-                websiteUrl: '',
-                industry: '',
-                serviceArea: '',
-                problems: [],
-                package: '',
-                tools: { website: '', crm: '', booking: '', analytics: '', ads: '' },
-                preferredDate: '',
-                preferredTime: '',
-                notes: ''
-              });
-              setBookingData({
-                name: '',
-                email: '',
-                phone: '',
-                company: '',
-                website: '',
-                packageInterest: '',
-                preferredDate: '',
-                preferredTime: '',
-                timezone: 'UTC-5 (EST)',
-                callType: 'Discovery Call',
-                message: ''
-              });
-              handleRoute('/');
-            }}>
-              Return to Homepage
-            </button>
-          </div>
-        </div>
-      )}
+            {/* View Routing */}
+            <AnimatePresence mode="wait">
+              {route === '/' && <HomeView key="home-route" handleAuditClick={handleAuditClick} />}
+              {route === '/services' && <ServicesView key="services-route" mousePos={mousePos} handleAuditClick={handleAuditClick} />}
+              {route === '/booking' && <BookingView key="booking-route" />}
+            </AnimatePresence>
 
-      {/* ==================== FOOTER ==================== */}
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <div className="logo">
-            <Layers className="logo-green" size={20} />
-            <span>Gemfield<span className="logo-green"> Consulting</span></span>
-          </div>
-          <ul className="footer-links">
-            <li className="footer-link" onClick={() => handleRoute('/')} style={{ cursor: 'pointer' }}>Home</li>
-            <li className="footer-link" onClick={() => handleRoute('/products')} style={{ cursor: 'pointer' }}>Products</li>
-            <li className="footer-link" onClick={() => handleRoute('/pricing')} style={{ cursor: 'pointer' }}>Pricing</li>
-            <li className="footer-link" onClick={() => handleRoute('/discovery')} style={{ cursor: 'pointer' }}>Discovery</li>
-          </ul>
-        </div>
-        <div className="footer-copy">
-          &copy; {new Date().getFullYear()} Gemfield Consulting. Done-for-you digital growth infrastructure systems for service-based companies. All rights reserved.
-        </div>
-      </footer>
+            {/* Global Footer Area */}
+            <footer style={{ padding: '8rem 4rem', textAlign: 'center', position: 'relative', zIndex: 10, borderTop: '1px solid rgba(255,255,255,0.05)', background: '#000' }}>
+              <h2 style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', marginBottom: '3rem' }} className="text-gradient">READY TO SCALE?</h2>
+              <MagneticButton className="magnetic-btn" style={{ position: 'relative', right: 'auto', bottom: 'auto', margin: '0 auto' }} onClick={handleAuditClick}>
+                START NOW
+              </MagneticButton>
+              <div style={{ marginTop: '6rem', color: 'var(--text-secondary)', fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between' }}>
+                <span>&copy; {new Date().getFullYear()} Gemfield Consulting.</span>
+                <span>All rights reserved.</span>
+              </div>
+            </footer>
+
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
